@@ -688,8 +688,7 @@ export default function App() {
               <h2 className="mobile-bike-title">{selectedBike.name}</h2>
             </div>
             <div className="mobile-bike-summary-stats">
-              <span>{selectedBike.hp} HP</span>
-              <span>{selectedBike.top_speed} km/h</span>
+              <span>{selectedBike.hp} HP · {selectedBike.top_speed} km/h · {selectedBike.torque} Nm</span>
               <span className="mobile-bike-price">${selectedBike.price.toLocaleString()}</span>
             </div>
           </div>

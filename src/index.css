@@ -1365,13 +1365,13 @@ body, html, #root {
 /* --- UNIFIED RESPONSIVE BREAKPOINTS --- */
 
 /* Small laptops & wide landscape tablets */
-@media (max-width: 1280px) {
+@media (max-width: 1366px) {
   .showroom-navbar {
     padding: 0 18px;
-    gap: 12px;
+    gap: 10px;
   }
   .nav-link {
-    padding: 7px 12px;
+    padding: 7px 11px;
     font-size: 12px;
   }
   .hud-overlay.top-left {
@@ -1382,15 +1382,30 @@ body, html, #root {
     right: 18px;
   }
   .hud-panel-box {
-    width: 230px;
+    width: 225px;
   }
   .hud-overlay.bottom-bar {
     left: 18px;
     right: 18px;
     bottom: 18px;
+    gap: 10px;
   }
   .bike-selector-carousel {
     max-width: 100%;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .bike-select-chip {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .hud-actions-group {
+    gap: 6px;
+  }
+  .hud-actions-group .btn-action {
+    padding: 9px 11px;
+    font-size: 12px;
+    gap: 6px;
   }
   .showroom-audio-controls {
     bottom: 102px;
@@ -1461,6 +1476,7 @@ body, html, #root {
   }
   .hud-actions-group {
     width: 100%;
+    margin-left: 0;
     justify-content: center;
     flex-wrap: wrap;
   }
@@ -1568,7 +1584,7 @@ body, html, #root {
   .hud-overlay.top-right {
     display: flex !important;
     flex-direction: column;
-    top: 104px;
+    top: 106px;
     left: 10px;
     right: 10px;
     gap: 6px;
@@ -1577,12 +1593,12 @@ body, html, #root {
 
   .hud-overlay.top-right .hud-panel-box {
     width: 100%;
-    padding: 8px 10px;
+    padding: 6px 10px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(9, 13, 22, 0.78);
+    background: rgba(9, 13, 22, 0.8);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
@@ -1668,6 +1684,10 @@ body, html, #root {
     padding: 2px 2px 4px;
   }
 
+  .mobile-bike-summary-main {
+    min-width: 0;
+  }
+
   .mobile-bike-summary-main .category-pill {
     font-size: 9px;
     margin-bottom: 2px;
@@ -1675,9 +1695,12 @@ body, html, #root {
   }
 
   .mobile-bike-title {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .mobile-bike-summary-stats {
@@ -1686,9 +1709,10 @@ body, html, #root {
     align-items: flex-end;
     gap: 2px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-muted);
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .mobile-bike-price {

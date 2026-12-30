@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { BikeModel } from './BikeModel';
@@ -326,9 +326,10 @@ function HologramParticles({ mainColor }) {
   );
 }
 
-// Smooth 360° camera position controller
+// Smooth 360° camera position controller (auto-adapts framing for mobile portrait & laptop)
 function CameraRig({ viewMode }) {
   const controlsRef = useRef();
+  const { size } = useThree();
   const [isIdle, setIsIdle] = useState(true);
   const idleTimerRef = useRef(null);
   const isTransitioningRef = useRef(false);
@@ -337,11 +338,28 @@ function CameraRig({ viewMode }) {
 
   useEffect(() => {
     const config = CAMERA_TARGETS[viewMode] || CAMERA_TARGETS.showroom;
-    desiredPosRef.current.set(...config.pos);
-    desiredTargetRef.current.set(...config.target);
+    const isPortrait = size.width < size.height;
+    const isCompact = size.width <= 768;
+
+    const basePos = new THREE.Vector3(...config.pos);
+    const baseTarget = new THREE.Vector3(...config.target);
+
+    if (viewMode === 'showroom' && isPortrait) {
+      // Pull back on portrait phones so the full pedestal + bike + HUD arcs fit cleanly
+      const distScale = Math.min(1.85, Math.max(1.38, 1.05 / Math.max(size.width / size.height, 0.45)));
+      basePos.sub(baseTarget).multiplyScalar(distScale).add(baseTarget);
+      // Shift target slightly lower so the hologram sits centered between top strips & bottom sheet
+      baseTarget.y = 0.9;
+    } else if (viewMode === 'showroom' && isCompact) {
+      basePos.sub(baseTarget).multiplyScalar(1.22).add(baseTarget);
+      baseTarget.y = 1.05;
+    }
+
+    desiredPosRef.current.copy(basePos);
+    desiredTargetRef.current.copy(baseTarget);
     isTransitioningRef.current = true;
     setIsIdle(viewMode === 'showroom');
-  }, [viewMode]);
+  }, [viewMode, size.width, size.height]);
 
   useEffect(() => {
     return () => {
@@ -385,7 +403,7 @@ function CameraRig({ viewMode }) {
       enableRotate
       enableDamping
       minDistance={1.8}
-      maxDistance={10.5}
+      maxDistance={14}
       maxPolarAngle={Math.PI / 2 - 0.04}
       minPolarAngle={0.18}
       dampingFactor={0.06}
