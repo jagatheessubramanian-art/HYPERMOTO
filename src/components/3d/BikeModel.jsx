@@ -139,7 +139,7 @@ function GLTFBikeModel({
     box.getSize(size);
 
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    const targetScale = 3.5 / maxDim;
+    const targetScale = 4.25 / maxDim;
     clone.scale.setScalar(targetScale);
 
     // Center X/Z and rest cleanly on the pedestal (slightly lifted in X-ray hologram mode)
@@ -504,10 +504,10 @@ export function BikeModel({
       {showHotspots && (
         <>
           {[
-            { id: 'engine', pos: [0.0, xrayMode ? 1.35 : 0.95, 0.05], color: '#22d3ee', full: 'Engine & Power' },
-            { id: 'brakes', pos: [0.15, xrayMode ? 1.15 : 0.72, 1.2], color: '#f43f5e', full: 'Brembo Brakes' },
-            { id: 'exhaust', pos: [-0.25, xrayMode ? 1.2 : 0.78, -1.05], color: '#f59e0b', full: 'Exhaust System' },
-            { id: 'cockpit', pos: [0.0, xrayMode ? 2.05 : 1.62, 0.72], color: '#a855f7', full: 'Cockpit & TFT' }
+            { id: 'engine', pos: [0.0, xrayMode ? 1.5 : 1.08, 0.06], color: '#22d3ee', full: 'Engine & Power' },
+            { id: 'brakes', pos: [0.18, xrayMode ? 1.25 : 0.82, 1.45], color: '#f43f5e', full: 'Brembo Brakes' },
+            { id: 'exhaust', pos: [-0.3, xrayMode ? 1.32 : 0.9, -1.28], color: '#f59e0b', full: 'Exhaust System' },
+            { id: 'cockpit', pos: [0.0, xrayMode ? 2.3 : 1.9, 0.86], color: '#a855f7', full: 'Cockpit & TFT' }
           ].map((h) => {
             const isExpanded = expandedHotspot === h.id;
             return (

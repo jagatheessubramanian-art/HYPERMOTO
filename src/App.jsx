@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ShowroomStage } from './components/3d/ShowroomStage';
 import { Navbar } from './components/Navbar';
 import { Customizer } from './components/Customizer';
@@ -32,7 +32,11 @@ import {
   BarChart2,
   Eye,
   ScanEye,
-  RotateCw
+  RotateCw,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown
 } from 'lucide-react';
 
 class WebGLErrorBoundary extends React.Component {
@@ -317,6 +321,14 @@ export default function App() {
   const [stagePopover, setStagePopover] = useState(null); // null | 'lighting' | 'camera'
   const [showRotateHint, setShowRotateHint] = useState(true);
   const [hasRotatedOnce, setHasRotatedOnce] = useState(false);
+  const [lightingPanelOpen, setLightingPanelOpen] = useState(true);
+  const [cameraPanelOpen, setCameraPanelOpen] = useState(true);
+  const carouselRef = useRef(null);
+
+  const scrollCarousel = (dir) => {
+    if (!carouselRef.current) return;
+    carouselRef.current.scrollBy({ left: dir * 220, behavior: 'smooth' });
+  };
 
   // 3D Bike Customizer State (restores from shareable URL if present)
   const [customConfig, setCustomConfig] = useState(() => {
@@ -697,105 +709,125 @@ export default function App() {
           </div>
         </div>
 
-        {/* HUD OVERLAY RIGHT: STUDIO LIGHTING & CAMERA CONTROLS */}
+        {/* HUD OVERLAY RIGHT: COLLAPSIBLE STUDIO LIGHTING & CAMERA CONTROLS */}
         <div className="hud-overlay top-right">
           {/* Studio Lighting Environment Switcher */}
           <div className="hud-panel-box">
-            <span className="panel-title">STUDIO LIGHTING</span>
-            <div className="env-buttons">
-              <button
-                className={`env-btn ${environmentMode === 'studio' ? 'active' : ''}`}
-                onClick={() => setEnvironmentMode('studio')}
-                title="Pure Studio Lighting"
-                aria-label="Switch to Pure Studio Lighting"
-              >
-                <Sun size={14} /> Studio
-              </button>
+            <button
+              type="button"
+              className="collapsible-panel-header"
+              onClick={() => setLightingPanelOpen(prev => !prev)}
+              aria-expanded={lightingPanelOpen}
+            >
+              <span className="panel-title">STUDIO LIGHTING</span>
+              {lightingPanelOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {lightingPanelOpen && (
+              <div className="env-buttons">
+                <button
+                  className={`env-btn ${environmentMode === 'studio' ? 'active' : ''}`}
+                  onClick={() => setEnvironmentMode('studio')}
+                  title="Pure Studio Lighting"
+                  aria-label="Switch to Pure Studio Lighting"
+                >
+                  <Sun size={14} /> Studio
+                </button>
 
-              <button
-                className={`env-btn ${environmentMode === 'neon' ? 'active' : ''}`}
-                onClick={() => setEnvironmentMode('neon')}
-                title="Cyberpunk Neon Mode"
-                aria-label="Switch to Cyberpunk Neon Mode"
-              >
-                <Zap size={14} /> Cyber Neon
-              </button>
+                <button
+                  className={`env-btn ${environmentMode === 'neon' ? 'active' : ''}`}
+                  onClick={() => setEnvironmentMode('neon')}
+                  title="Cyberpunk Neon Mode"
+                  aria-label="Switch to Cyberpunk Neon Mode"
+                >
+                  <Zap size={14} /> Cyber Neon
+                </button>
 
-              <button
-                className={`env-btn ${environmentMode === 'sunset' ? 'active' : ''}`}
-                onClick={() => setEnvironmentMode('sunset')}
-                title="Golden Hour Sunset"
-                aria-label="Switch to Golden Hour Sunset Mode"
-              >
-                <Flame size={14} /> Sunset
-              </button>
+                <button
+                  className={`env-btn ${environmentMode === 'sunset' ? 'active' : ''}`}
+                  onClick={() => setEnvironmentMode('sunset')}
+                  title="Golden Hour Sunset"
+                  aria-label="Switch to Golden Hour Sunset Mode"
+                >
+                  <Flame size={14} /> Sunset
+                </button>
 
-              <button
-                className={`env-btn ${environmentMode === 'stealth' ? 'active' : ''}`}
-                onClick={() => setEnvironmentMode('stealth')}
-                title="Dark Stealth Mode"
-                aria-label="Switch to Dark Stealth Mode"
-              >
-                <Moon size={14} /> Dark Stealth
-              </button>
-            </div>
+                <button
+                  className={`env-btn ${environmentMode === 'stealth' ? 'active' : ''}`}
+                  onClick={() => setEnvironmentMode('stealth')}
+                  title="Dark Stealth Mode"
+                  aria-label="Switch to Dark Stealth Mode"
+                >
+                  <Moon size={14} /> Dark Stealth
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Camera View Angle Presets */}
           <div className="hud-panel-box">
-            <span className="panel-title">CAMERA ANGLE PRESETS</span>
-            <div className="view-buttons">
-              <button
-                className={`view-btn ${viewMode === 'showroom' ? 'active' : ''}`}
-                onClick={() => setViewMode('showroom')}
-                aria-label="Set camera to 360 Showroom view"
-              >
-                <Camera size={14} /> 360° Showroom
-              </button>
-              <button
-                className={`view-btn ${viewMode === 'cockpit' ? 'active' : ''}`}
-                onClick={() => setViewMode('cockpit')}
-                aria-label="Set camera to Cockpit view"
-              >
-                <Gauge size={14} /> Cockpit View
-              </button>
-              <button
-                className={`view-btn ${viewMode === 'engine' ? 'active' : ''}`}
-                onClick={() => setViewMode('engine')}
-                aria-label="Set camera to Engine close-up view"
-              >
-                <Cog size={14} /> Engine Close-up
-              </button>
-              <button
-                className={`view-btn ${viewMode === 'brakes' ? 'active' : ''}`}
-                onClick={() => setViewMode('brakes')}
-                aria-label="Set camera to Brembo Brakes view"
-              >
-                <Disc size={14} /> Brembo Brakes
-              </button>
-              <button
-                className={`view-btn ${viewMode === 'exhaust' ? 'active' : ''}`}
-                onClick={() => setViewMode('exhaust')}
-                aria-label="Set camera to Rear Exhaust view"
-              >
-                <Flame size={14} /> Rear Exhaust
-              </button>
-              <button
-                className={`view-btn ${xrayMode ? 'active' : ''}`}
-                onClick={() => setXrayMode(prev => !prev)}
-                aria-label="Toggle X-ray hologram view"
-                style={{ marginTop: '4px', borderTop: '1px solid var(--border-glass)' }}
-              >
-                <ScanEye size={14} color="var(--accent-cyan)" /> X-ray View: {xrayMode ? 'ON' : 'OFF'}
-              </button>
-              <button
-                className={`view-btn ${showHotspots ? 'active' : ''}`}
-                onClick={() => setShowHotspots(!showHotspots)}
-                aria-label="Toggle 3D hotspot dots"
-              >
-                <Sparkles size={14} color="var(--accent-cyan)" /> Hotspot Dots: {showHotspots ? 'ON' : 'OFF'}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="collapsible-panel-header"
+              onClick={() => setCameraPanelOpen(prev => !prev)}
+              aria-expanded={cameraPanelOpen}
+            >
+              <span className="panel-title">CAMERA ANGLE PRESETS</span>
+              {cameraPanelOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {cameraPanelOpen && (
+              <div className="view-buttons">
+                <button
+                  className={`view-btn ${viewMode === 'showroom' ? 'active' : ''}`}
+                  onClick={() => setViewMode('showroom')}
+                  aria-label="Set camera to 360 Showroom view"
+                >
+                  <Camera size={14} /> 360° Showroom
+                </button>
+                <button
+                  className={`view-btn ${viewMode === 'cockpit' ? 'active' : ''}`}
+                  onClick={() => setViewMode('cockpit')}
+                  aria-label="Set camera to Cockpit view"
+                >
+                  <Gauge size={14} /> Cockpit View
+                </button>
+                <button
+                  className={`view-btn ${viewMode === 'engine' ? 'active' : ''}`}
+                  onClick={() => setViewMode('engine')}
+                  aria-label="Set camera to Engine close-up view"
+                >
+                  <Cog size={14} /> Engine Close-up
+                </button>
+                <button
+                  className={`view-btn ${viewMode === 'brakes' ? 'active' : ''}`}
+                  onClick={() => setViewMode('brakes')}
+                  aria-label="Set camera to Brembo Brakes view"
+                >
+                  <Disc size={14} /> Brembo Brakes
+                </button>
+                <button
+                  className={`view-btn ${viewMode === 'exhaust' ? 'active' : ''}`}
+                  onClick={() => setViewMode('exhaust')}
+                  aria-label="Set camera to Rear Exhaust view"
+                >
+                  <Flame size={14} /> Rear Exhaust
+                </button>
+                <button
+                  className={`view-btn ${xrayMode ? 'active' : ''}`}
+                  onClick={() => setXrayMode(prev => !prev)}
+                  aria-label="Toggle X-ray hologram view"
+                  style={{ marginTop: '4px', borderTop: '1px solid var(--border-glass)' }}
+                >
+                  <ScanEye size={14} color="var(--accent-cyan)" /> X-ray View: {xrayMode ? 'ON' : 'OFF'}
+                </button>
+                <button
+                  className={`view-btn ${showHotspots ? 'active' : ''}`}
+                  onClick={() => setShowHotspots(!showHotspots)}
+                  aria-label="Toggle 3D hotspot dots"
+                >
+                  <Sparkles size={14} color="var(--accent-cyan)" /> Hotspot Dots: {showHotspots ? 'ON' : 'OFF'}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -825,19 +857,44 @@ export default function App() {
             </div>
           </div>
 
-          <div className="bike-selector-carousel" tabIndex={0} aria-label="Motorcycle selector carousel. Use left and right arrow keys to switch models.">
-            {bikes.map(b => (
-              <button
-                key={b.id}
-                className={`bike-select-chip ${selectedBike.id === b.id ? 'active' : ''}`}
-                onClick={() => handleSelectBike(b)}
-                aria-label={`Select ${b.name}`}
-              >
-                <span className="chip-color" style={{ backgroundColor: b.accent_color || '#ff2d55' }}></span>
-                <span className="chip-name">{b.name}</span>
-                <span className="chip-hp">{b.hp} HP</span>
-              </button>
-            ))}
+          <div className="bike-carousel-shell">
+            <button
+              type="button"
+              className="carousel-arrow-btn"
+              onClick={() => scrollCarousel(-1)}
+              aria-label="Scroll bike list left"
+              title="Previous bikes"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <div
+              ref={carouselRef}
+              className="bike-selector-carousel"
+              tabIndex={0}
+              aria-label="Motorcycle selector carousel. Use left and right arrow keys to switch models."
+            >
+              {bikes.map(b => (
+                <button
+                  key={b.id}
+                  className={`bike-select-chip ${selectedBike.id === b.id ? 'active' : ''}`}
+                  onClick={() => handleSelectBike(b)}
+                  aria-label={`Select ${b.name}`}
+                >
+                  <span className="chip-color" style={{ backgroundColor: b.accent_color || '#ff2d55' }}></span>
+                  <span className="chip-name">{b.name}</span>
+                  <span className="chip-hp">{b.hp} HP</span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="carousel-arrow-btn"
+              onClick={() => scrollCarousel(1)}
+              aria-label="Scroll bike list right"
+              title="Next bikes"
+            >
+              <ChevronRight size={16} />
+            </button>
           </div>
 
           <div className="hud-actions-group">

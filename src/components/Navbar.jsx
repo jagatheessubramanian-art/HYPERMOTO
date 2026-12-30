@@ -84,11 +84,12 @@ export function Navbar({
               onClick={() => setProfileMenuOpen((prev) => !prev)}
               aria-expanded={profileMenuOpen}
               aria-haspopup="menu"
+              aria-label="Open profile menu"
               style={{ gap: '6px' }}
             >
-              <User size={15} color="var(--accent-cyan)" />
+              <User size={16} color="var(--accent-cyan)" />
               <span className="nav-user-name">{currentUser.username}</span>
-              <ChevronDown size={14} className={profileMenuOpen ? 'chevron-rotated' : ''} />
+              <ChevronDown size={14} className={`nav-user-chevron ${profileMenuOpen ? 'chevron-rotated' : ''}`} />
             </button>
 
             {profileMenuOpen && (

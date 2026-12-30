@@ -551,19 +551,85 @@ body, html, #root {
   flex-wrap: wrap;
 }
 
+.collapsible-panel-header {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.collapsible-panel-header:hover {
+  color: var(--text-main);
+}
+
+.collapsible-panel-header .panel-title {
+  margin-bottom: 0;
+}
+
+.collapsible-panel-header + .env-buttons,
+.collapsible-panel-header + .view-buttons {
+  margin-top: 10px;
+}
+
+.bike-carousel-shell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  padding: 6px 8px;
+  border-radius: 20px;
+}
+
+.carousel-arrow-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.carousel-arrow-btn:hover {
+  background: rgba(0, 243, 255, 0.16);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
 .bike-selector-carousel {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border-glass);
-  padding: 8px 12px;
-  border-radius: 20px;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 2px;
+  border-radius: 14px;
   overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   outline: none;
   min-width: 0;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
+}
+
+.bike-selector-carousel::-webkit-scrollbar {
+  display: none;
 }
 
 .bike-selector-carousel:focus-visible {
@@ -1765,11 +1831,32 @@ body, html, #root {
     font-size: 12px;
   }
 
-  .nav-user-name {
-    max-width: 84px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .nav-user-name,
+  .nav-user-chevron {
+    display: none;
+  }
+
+  .nav-user-btn,
+  .nav-signin-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  .nav-signin-text {
+    display: none;
+  }
+
+  .carousel-arrow-btn {
+    display: none;
+  }
+
+  .bike-carousel-shell {
+    padding: 4px 6px;
+    border-radius: 12px;
+    flex: 0 0 auto;
+    width: 100%;
   }
 
   .nav-center-menu {
@@ -1859,14 +1946,14 @@ body, html, #root {
     left: 0;
     right: 0;
     bottom: calc(60px + env(safe-area-inset-bottom));
-    max-height: 36dvh;
+    max-height: 44dvh;
     overflow-y: auto;
     border-radius: 18px 18px 0 0;
-    background: rgba(7, 11, 20, 0.9);
+    background: rgba(7, 11, 20, 0.92);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid rgba(34, 211, 238, 0.25);
-    padding: 10px 12px;
+    padding: 12px 12px 10px;
     z-index: 40;
     gap: 8px;
   }

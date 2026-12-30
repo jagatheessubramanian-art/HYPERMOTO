@@ -5,11 +5,11 @@ import * as THREE from 'three';
 import { BikeModel } from './BikeModel';
 
 const CAMERA_TARGETS = {
-  showroom: { pos: [5.4, 2.05, 1.6], target: [0, 1.35, 0] },
-  cockpit: { pos: [0.0, 2.55, 1.9], target: [0, 1.75, -0.25] },
-  engine: { pos: [2.2, 1.45, 0.2], target: [0, 1.3, 0] },
-  brakes: { pos: [1.8, 1.15, 2.15], target: [0, 1.1, 1.15] },
-  exhaust: { pos: [-2.1, 1.4, -2.0], target: [0, 1.2, -0.95] }
+  showroom: { pos: [4.65, 1.85, 1.35], target: [0, 1.05, 0] },
+  cockpit: { pos: [0.0, 2.75, 2.0], target: [0, 1.9, -0.25] },
+  engine: { pos: [2.35, 1.55, 0.25], target: [0, 1.2, 0] },
+  brakes: { pos: [1.9, 1.2, 2.4], target: [0, 0.95, 1.35] },
+  exhaust: { pos: [-2.2, 1.45, -2.25], target: [0, 1.05, -1.15] }
 };
 
 const ENVIRONMENT_COLORS = {
@@ -347,14 +347,15 @@ function CameraRig({ viewMode, onFirstInteract }) {
     const baseTarget = new THREE.Vector3(...config.target);
 
     if (viewMode === 'showroom' && isPortrait) {
-      // Pull back on portrait phones so the full pedestal + bike + HUD arcs fit cleanly
-      const distScale = Math.min(1.85, Math.max(1.38, 1.05 / Math.max(size.width / size.height, 0.45)));
+      // Frame the bike clearly inside the upper ~50% of the mobile screen above the bottom sheet
+      const aspect = Math.max(size.width / size.height, 0.45);
+      const distScale = Math.min(2.1, Math.max(1.55, 1.18 / aspect));
       basePos.sub(baseTarget).multiplyScalar(distScale).add(baseTarget);
-      // Shift target slightly lower so the hologram sits centered between top strips & bottom sheet
-      baseTarget.y = 0.9;
+      // Lower target Y shifts the bike upward into the upper half of the viewport
+      baseTarget.y = 0.05;
     } else if (viewMode === 'showroom' && isCompact) {
-      basePos.sub(baseTarget).multiplyScalar(1.22).add(baseTarget);
-      baseTarget.y = 1.05;
+      basePos.sub(baseTarget).multiplyScalar(1.25).add(baseTarget);
+      baseTarget.y = 0.7;
     }
 
     desiredPosRef.current.copy(basePos);
