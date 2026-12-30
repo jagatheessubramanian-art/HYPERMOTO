@@ -77,7 +77,10 @@ class ModelErrorBoundary extends Component {
 }
 
 function GLTFBikeModel({
+  primaryColor = '#ff2d55',
+  materialProps = {},
   holoColor = '#38bdf8',
+  xrayMode = false,
   rpm,
   isRevving
 }) {
@@ -85,42 +88,50 @@ function GLTFBikeModel({
   const groupRef = useRef();
 
   const holoMaterial = useMemo(() => createHologramMaterial(holoColor), []);
-  const coreWireMaterial = useMemo(
+  const solidMaterial = useMemo(
     () =>
-      new THREE.MeshBasicMaterial({
-        color: holoColor,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.14,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
+      new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(primaryColor),
+        roughness: materialProps.roughness ?? 0.22,
+        metalness: materialProps.metalness ?? 0.78,
+        clearcoat: materialProps.clearcoat ?? 1.0,
+        clearcoatRoughness: materialProps.clearcoatRoughness ?? 0.08,
+        envMapIntensity: 1.55
       }),
     []
   );
 
   useEffect(() => {
     holoMaterial.uniforms.uColor.value.set(holoColor);
-    coreWireMaterial.color.set(holoColor);
-  }, [holoColor, holoMaterial, coreWireMaterial]);
+  }, [holoColor, holoMaterial]);
+
+  useEffect(() => {
+    solidMaterial.color.set(primaryColor);
+    solidMaterial.roughness = materialProps.roughness ?? 0.22;
+    solidMaterial.metalness = materialProps.metalness ?? 0.78;
+    solidMaterial.clearcoat = materialProps.clearcoat ?? 1.0;
+    solidMaterial.clearcoatRoughness = materialProps.clearcoatRoughness ?? 0.08;
+    solidMaterial.needsUpdate = true;
+  }, [primaryColor, materialProps, solidMaterial]);
 
   useEffect(() => {
     return () => {
       holoMaterial.dispose();
-      coreWireMaterial.dispose();
+      solidMaterial.dispose();
     };
-  }, [holoMaterial, coreWireMaterial]);
+  }, [holoMaterial, solidMaterial]);
 
   const clonedScene = useMemo(() => {
     const clone = scene.clone(true);
 
-    // Ensure geometry has normals for Fresnel hologram shading
+    // Ensure geometry has normals for solid paint lighting & Fresnel hologram shading
     clone.traverse((child) => {
       if (!child.isMesh || !child.geometry) return;
       if (!child.geometry.attributes?.normal) {
         child.geometry.computeVertexNormals();
       }
-      child.castShadow = false;
-      child.receiveShadow = false;
+      child.castShadow = true;
+      child.receiveShadow = true;
     });
 
     const box = new THREE.Box3().setFromObject(clone);
@@ -131,14 +142,14 @@ function GLTFBikeModel({
     const targetScale = 3.5 / maxDim;
     clone.scale.setScalar(targetScale);
 
-    // Center X/Z and hover above the glowing pedestal emitter
+    // Center X/Z and rest cleanly on the pedestal (slightly lifted in X-ray hologram mode)
     clone.updateMatrixWorld(true);
     const scaledBox = new THREE.Box3().setFromObject(clone);
     const scaledCenter = new THREE.Vector3();
     scaledBox.getCenter(scaledCenter);
     clone.position.x -= scaledCenter.x;
     clone.position.z -= scaledCenter.z;
-    clone.position.y -= scaledBox.min.y - 0.72;
+    clone.position.y -= scaledBox.min.y - 0.28;
 
     return clone;
   }, [scene]);
@@ -146,19 +157,23 @@ function GLTFBikeModel({
   useEffect(() => {
     clonedScene.traverse((child) => {
       if (!child.isMesh) return;
-      child.material = holoMaterial;
+      child.material = xrayMode ? holoMaterial : solidMaterial;
+      child.castShadow = !xrayMode;
+      child.receiveShadow = !xrayMode;
     });
-  }, [clonedScene, holoMaterial]);
+  }, [clonedScene, xrayMode, holoMaterial, solidMaterial]);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    holoMaterial.uniforms.uTime.value = t;
+    if (xrayMode) {
+      holoMaterial.uniforms.uTime.value = t;
+    }
 
     if (groupRef.current) {
-      // Gentle holographic levitation bob
-      const hover = Math.sin(t * 1.4) * 0.045;
-      const vibe = isRevving ? Math.sin(t * 50) * (rpm / 14000) * 0.015 : 0;
-      groupRef.current.position.y = hover + vibe;
+      // Gentle hover only in X-ray hologram mode; firmly planted in solid mode
+      const targetHover = xrayMode ? 0.38 + Math.sin(t * 1.4) * 0.045 : 0;
+      const vibe = isRevving ? Math.sin(t * 50) * (rpm / 14000) * 0.012 : 0;
+      groupRef.current.position.y += (targetHover - groupRef.current.position.y) * 0.12 + vibe;
     }
   });
 
@@ -176,6 +191,7 @@ export function BikeModel({
   wheelFinish = 'anodized-gold',
   exhaustStyle = 'titanium',
   carbonPkg = false,
+  xrayMode = false,
   rpm = 1000,
   isRevving = false,
   activeHotspot = null,
@@ -185,6 +201,7 @@ export function BikeModel({
   const bikeGroup = useRef();
   const frontWheelRef = useRef();
   const rearWheelRef = useRef();
+  const [expandedHotspot, setExpandedHotspot] = React.useState(null);
 
   // Material roughness & metalness based on finish selection
   const materialProps = {
@@ -473,73 +490,69 @@ export function BikeModel({
       >
         <Suspense fallback={null}>
           <GLTFBikeModel
+            primaryColor={primaryColor}
+            materialProps={materialProps}
             holoColor={holoColor}
+            xrayMode={xrayMode}
             rpm={rpm}
             isRevving={isRevving}
           />
         </Suspense>
       </ModelErrorBoundary>
 
-      {/* --- INTERACTIVE 3D HOTSPOTS --- */}
+      {/* --- INTERACTIVE 3D HOTSPOTS (DOTS ONLY, LABEL APPEARS ON TAP) --- */}
       {showHotspots && (
         <>
           {[
-            { id: 'engine', pos: [0.0, 1.35, 0.05], offset: [0.45, 0.45, 0.45], color: '#22d3ee', short: 'Engine', full: 'Engine & Power' },
-            { id: 'brakes', pos: [0.15, 1.15, 1.2], offset: [0.4, -0.1, 0.4], color: '#38bdf8', short: 'Brakes', full: 'Brembo Brakes' },
-            { id: 'exhaust', pos: [-0.25, 1.2, -1.05], offset: [-0.45, 0.3, -0.35], color: '#67e8f9', short: 'Exhaust', full: 'Exhaust System' },
-            { id: 'cockpit', pos: [0.0, 2.05, 0.72], offset: [0.35, 0.38, 0.15], color: '#a5f3fc', short: 'Cockpit', full: 'Cockpit & TFT' }
-          ].map((h) => (
-            <group key={h.id} position={h.pos}>
-              {/* Small anchor dot */}
-              <mesh onClick={() => onSelectHotspot(h.id)}>
-                <sphereGeometry args={[0.045, 16, 16]} />
-                <meshStandardMaterial color={h.color} emissive={h.color} emissiveIntensity={2} />
-              </mesh>
-              {/* Short leader line */}
-              <Line
-                points={[[0, 0, 0], h.offset]}
-                color={h.color}
-                lineWidth={1.25}
-                transparent
-                opacity={0.7}
-              />
-              {/* Compact label */}
-              <Html position={h.offset} center distanceFactor={8} zIndexRange={[10, 0]}>
-                <button
-                  onClick={() => onSelectHotspot(h.id)}
-                  title={h.full}
-                  className={`hotspot-btn hotspot-compact ${activeHotspot === h.id ? 'active' : ''}`}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '4px 9px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    borderRadius: '999px',
-                    background: 'rgba(7, 11, 20, 0.82)',
-                    border: `1px solid ${activeHotspot === h.id ? h.color : 'rgba(148,163,184,0.3)'}`,
-                    color: '#f8fafc',
-                    backdropFilter: 'blur(6px)',
-                    whiteSpace: 'nowrap',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <span
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: '50%',
-                      backgroundColor: h.color,
-                      boxShadow: `0 0 6px ${h.color}`
-                    }}
-                  />
-                  <span className="hotspot-short">{h.short}</span>
-                  <span className="hotspot-full" style={{ display: 'none' }}>{h.full}</span>
-                </button>
-              </Html>
-            </group>
-          ))}
+            { id: 'engine', pos: [0.0, xrayMode ? 1.35 : 0.95, 0.05], color: '#22d3ee', full: 'Engine & Power' },
+            { id: 'brakes', pos: [0.15, xrayMode ? 1.15 : 0.72, 1.2], color: '#f43f5e', full: 'Brembo Brakes' },
+            { id: 'exhaust', pos: [-0.25, xrayMode ? 1.2 : 0.78, -1.05], color: '#f59e0b', full: 'Exhaust System' },
+            { id: 'cockpit', pos: [0.0, xrayMode ? 2.05 : 1.62, 0.72], color: '#a855f7', full: 'Cockpit & TFT' }
+          ].map((h) => {
+            const isExpanded = expandedHotspot === h.id;
+            return (
+              <group key={h.id} position={h.pos}>
+                <Html center zIndexRange={[10, 0]}>
+                  <div className="hotspot-dot-wrapper">
+                    <button
+                      type="button"
+                      className={`hotspot-dot ${isExpanded || activeHotspot === h.id ? 'active' : ''}`}
+                      style={{
+                        '--dot-color': h.color
+                      }}
+                      aria-label={h.full}
+                      title={h.full}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (isExpanded) {
+                          setExpandedHotspot(null);
+                        } else {
+                          setExpandedHotspot(h.id);
+                          onSelectHotspot(h.id);
+                        }
+                      }}
+                    >
+                      <span className="hotspot-dot-ring" />
+                      <span className="hotspot-dot-core" />
+                    </button>
+                    {isExpanded && (
+                      <button
+                        type="button"
+                        className="hotspot-popover-label"
+                        style={{ borderColor: h.color }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectHotspot(h.id);
+                        }}
+                      >
+                        {h.full}
+                      </button>
+                    )}
+                  </div>
+                </Html>
+              </group>
+            );
+          })}
         </>
       )}
     </group>

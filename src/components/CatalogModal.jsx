@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Search, Zap, Gauge, Flame, Shield, ArrowRight } from 'lucide-react';
+import { formatPrice } from '../lib/currency';
 
 export function CatalogModal({
   isOpen,
@@ -74,7 +75,7 @@ export function CatalogModal({
             >
               <div className="card-top">
                 <span className="category-tag">{b.category}</span>
-                <span className="price-tag">${b.price.toLocaleString()}</span>
+                <span className="price-tag">{formatPrice(b.price)}</span>
               </div>
 
               <h4 className="bike-title">{b.name}</h4>

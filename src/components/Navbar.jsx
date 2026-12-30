@@ -1,14 +1,11 @@
-import React from 'react';
-import { Volume2, Sliders, Layers, BarChart2, Eye, Zap, Sparkles, User, LogOut } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Volume2, Sliders, Layers, BarChart2, Eye, Zap, Sparkles, User, LogOut, ChevronDown } from 'lucide-react';
 
 export function Navbar({
-  selectedBike,
-  dbStatus,
   onOpenCatalog,
   onOpenCompare,
   onOpenCustomizer,
   onOpenSoundSim,
-  onOpenBooking,
   currentUser,
   onOpenAuth,
   onOpenGarage,
@@ -16,17 +13,24 @@ export function Navbar({
   activeView,
   setActiveView
 }) {
-  const getDbBadgeInfo = () => {
-    if (dbStatus.status === 'online') {
-      return { text: 'SQL DB ONLINE', className: 'db-badge online' };
-    }
-    if (dbStatus.status === 'offline') {
-      return { text: 'SQL DB OFFLINE', className: 'db-badge offline' };
-    }
-    return { text: 'SQL DB CONNECTING', className: 'db-badge connecting' };
-  };
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const menuRef = useRef(null);
 
-  const badgeInfo = getDbBadgeInfo();
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    if (profileMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [profileMenuOpen]);
 
   return (
     <nav className="showroom-navbar">
@@ -41,6 +45,7 @@ export function Navbar({
         </div>
       </div>
 
+      {/* Desktop / tablet inline menu (hidden on mobile where bottom tab bar is used) */}
       <div className="nav-center-menu" role="navigation" aria-label="Showroom navigation">
         <button
           className={`nav-link ${activeView === 'showroom' ? 'active' : ''}`}
@@ -71,15 +76,63 @@ export function Navbar({
       </div>
 
       <div className="nav-right-actions">
-        {/* User Account / Auth Chip */}
         {currentUser ? (
-          <div className="flex-row nav-user-group">
-            <button className="btn-action secondary nav-user-btn" onClick={onOpenGarage} style={{ gap: '6px' }}>
-              <User size={14} color="var(--accent-cyan)" /> <span className="nav-user-name">{currentUser.username}</span>
+          <div className="profile-menu-anchor" ref={menuRef}>
+            <button
+              type="button"
+              className="btn-action secondary nav-user-btn"
+              onClick={() => setProfileMenuOpen((prev) => !prev)}
+              aria-expanded={profileMenuOpen}
+              aria-haspopup="menu"
+              style={{ gap: '6px' }}
+            >
+              <User size={15} color="var(--accent-cyan)" />
+              <span className="nav-user-name">{currentUser.username}</span>
+              <ChevronDown size={14} className={profileMenuOpen ? 'chevron-rotated' : ''} />
             </button>
-            <button className="btn-action secondary icon-only" title="Logout" aria-label="Logout" onClick={onLogout}>
-              <LogOut size={16} />
-            </button>
+
+            {profileMenuOpen && (
+              <div className="profile-dropdown" role="menu">
+                <div className="profile-dropdown-header">
+                  <strong>{currentUser.username}</strong>
+                  {currentUser.email && <span>{currentUser.email}</span>}
+                </div>
+                <button
+                  type="button"
+                  className="profile-dropdown-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    onOpenGarage();
+                  }}
+                >
+                  <Sparkles size={15} color="var(--accent-cyan)" /> My Garage
+                </button>
+                <button
+                  type="button"
+                  className="profile-dropdown-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    onOpenSoundSim();
+                  }}
+                >
+                  <Volume2 size={15} color="var(--accent-purple)" /> Engine Sound
+                </button>
+                <div className="profile-dropdown-divider" />
+                <button
+                  type="button"
+                  className="profile-dropdown-item danger"
+                  role="menuitem"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    onLogout();
+                  }}
+                >
+                  <LogOut size={15} /> Logout
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <button className="btn-action primary nav-signin-btn" onClick={onOpenAuth}>

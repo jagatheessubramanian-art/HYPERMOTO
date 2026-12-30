@@ -10,6 +10,7 @@ import { AuthModal } from './components/AuthModal';
 import { GarageModal } from './components/GarageModal';
 import { MinimalistSilhouetteLoader } from './components/MinimalistSilhouetteLoader';
 import { API_BASE_URL } from './lib/api';
+import { formatPrice } from './lib/currency';
 import {
   Sun,
   Zap,
@@ -27,7 +28,11 @@ import {
   Sparkles,
   Palette,
   LogOut,
-  X
+  X,
+  BarChart2,
+  Eye,
+  ScanEye,
+  RotateCw
 } from 'lucide-react';
 
 class WebGLErrorBoundary extends React.Component {
@@ -308,6 +313,10 @@ export default function App() {
   const [viewMode, setViewMode] = useState('showroom'); // showroom, cockpit, engine, brakes, exhaust
   const [activeHotspot, setActiveHotspot] = useState(null);
   const [showHotspots, setShowHotspots] = useState(true);
+  const [xrayMode, setXrayMode] = useState(false);
+  const [stagePopover, setStagePopover] = useState(null); // null | 'lighting' | 'camera'
+  const [showRotateHint, setShowRotateHint] = useState(true);
+  const [hasRotatedOnce, setHasRotatedOnce] = useState(false);
 
   // 3D Bike Customizer State (restores from shareable URL if present)
   const [customConfig, setCustomConfig] = useState(() => {
@@ -500,6 +509,18 @@ export default function App() {
 
   const [isAppLoading, setIsAppLoading] = useState(true);
 
+  // Auto-hide "Swipe to rotate" hint 6 seconds after loading completes
+  useEffect(() => {
+    if (isAppLoading || hasRotatedOnce) return;
+    const t = setTimeout(() => setShowRotateHint(false), 6000);
+    return () => clearTimeout(t);
+  }, [isAppLoading, hasRotatedOnce]);
+
+  const handleFirstInteract = () => {
+    setHasRotatedOnce(true);
+    setShowRotateHint(false);
+  };
+
   return (
     <div className="showroom-app">
       {/* MINIMALIST SILHOUETTE LOADER */}
@@ -536,6 +557,7 @@ export default function App() {
             wheelFinish={customConfig.wheelFinish}
             exhaustStyle={customConfig.exhaustStyle}
             carbonPkg={customConfig.carbonPkg}
+            xrayMode={xrayMode}
             rpm={rpm}
             isRevving={isRevving}
             activeHotspot={activeHotspot}
@@ -543,8 +565,95 @@ export default function App() {
             showHotspots={showHotspots}
             environmentMode={environmentMode}
             viewMode={viewMode}
+            onFirstInteract={handleFirstInteract}
           />
         </WebGLErrorBoundary>
+
+        {/* FIRST-LOAD "SWIPE TO ROTATE" HINT */}
+        {!isAppLoading && showRotateHint && !hasRotatedOnce && (
+          <div className="rotate-hint-pill" aria-live="polite">
+            <RotateCw size={14} className="rotate-hint-icon" />
+            <span>Swipe to rotate 360°</span>
+          </div>
+        )}
+
+        {/* MOBILE FLOATING STAGE ICONS (LIGHTING & CAMERA POPOVERS) */}
+        <div className="mobile-floating-stage-controls">
+          <button
+            type="button"
+            className={`floating-stage-icon ${stagePopover === 'lighting' ? 'active' : ''}`}
+            onClick={() => setStagePopover(prev => prev === 'lighting' ? null : 'lighting')}
+            aria-label="Open lighting presets"
+            title="Lighting"
+          >
+            <Sun size={18} />
+          </button>
+          <button
+            type="button"
+            className={`floating-stage-icon ${stagePopover === 'camera' ? 'active' : ''}`}
+            onClick={() => setStagePopover(prev => prev === 'camera' ? null : 'camera')}
+            aria-label="Open camera and view options"
+            title="Camera & X-ray"
+          >
+            <Camera size={18} />
+          </button>
+        </div>
+
+        {stagePopover && (
+          <div className="floating-popover-card" role="dialog" aria-label={stagePopover === 'lighting' ? 'Lighting presets' : 'Camera presets'}>
+            <div className="floating-popover-header">
+              <span>{stagePopover === 'lighting' ? 'LIGHTING' : 'CAMERA & VIEW'}</span>
+              <button
+                type="button"
+                className="btn-close"
+                onClick={() => setStagePopover(null)}
+                aria-label="Close options"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            {stagePopover === 'lighting' ? (
+              <div className="env-buttons">
+                <button className={`env-btn ${environmentMode === 'studio' ? 'active' : ''}`} onClick={() => { setEnvironmentMode('studio'); setStagePopover(null); }}>
+                  <Sun size={14} /> Studio
+                </button>
+                <button className={`env-btn ${environmentMode === 'neon' ? 'active' : ''}`} onClick={() => { setEnvironmentMode('neon'); setStagePopover(null); }}>
+                  <Zap size={14} /> Cyber Neon
+                </button>
+                <button className={`env-btn ${environmentMode === 'sunset' ? 'active' : ''}`} onClick={() => { setEnvironmentMode('sunset'); setStagePopover(null); }}>
+                  <Flame size={14} /> Sunset
+                </button>
+                <button className={`env-btn ${environmentMode === 'stealth' ? 'active' : ''}`} onClick={() => { setEnvironmentMode('stealth'); setStagePopover(null); }}>
+                  <Moon size={14} /> Dark Stealth
+                </button>
+              </div>
+            ) : (
+              <div className="view-buttons">
+                <button className={`view-btn ${viewMode === 'showroom' ? 'active' : ''}`} onClick={() => { setViewMode('showroom'); setStagePopover(null); }}>
+                  <Camera size={14} /> 360° Showroom
+                </button>
+                <button className={`view-btn ${viewMode === 'cockpit' ? 'active' : ''}`} onClick={() => { setViewMode('cockpit'); setStagePopover(null); }}>
+                  <Gauge size={14} /> Cockpit View
+                </button>
+                <button className={`view-btn ${viewMode === 'engine' ? 'active' : ''}`} onClick={() => { setViewMode('engine'); setStagePopover(null); }}>
+                  <Cog size={14} /> Engine Close-up
+                </button>
+                <button className={`view-btn ${viewMode === 'brakes' ? 'active' : ''}`} onClick={() => { setViewMode('brakes'); setStagePopover(null); }}>
+                  <Disc size={14} /> Brembo Brakes
+                </button>
+                <button className={`view-btn ${viewMode === 'exhaust' ? 'active' : ''}`} onClick={() => { setViewMode('exhaust'); setStagePopover(null); }}>
+                  <Flame size={14} /> Rear Exhaust
+                </button>
+                <button className={`view-btn ${xrayMode ? 'active' : ''}`} onClick={() => { setXrayMode(prev => !prev); setStagePopover(null); }}>
+                  <ScanEye size={14} /> X-ray View: {xrayMode ? 'ON' : 'OFF'}
+                </button>
+                <button className={`view-btn ${showHotspots ? 'active' : ''}`} onClick={() => { setShowHotspots(prev => !prev); setStagePopover(null); }}>
+                  <Sparkles size={14} /> Hotspot Dots: {showHotspots ? 'ON' : 'OFF'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* HUD OVERLAY LEFT: MODEL SELECTOR & SPECS */}
         <div className="hud-overlay top-left">
@@ -580,8 +689,10 @@ export default function App() {
             </div>
 
             <div className="hud-card">
-              <span className="hud-val">${selectedBike.price.toLocaleString()}</span>
-              <span className="hud-lbl">STARTING MSRP</span>
+              <div>
+                <span className="hud-val">{formatPrice(selectedBike.price)}</span>
+                <span className="hud-lbl">STARTING PRICE</span>
+              </div>
             </div>
           </div>
         </div>
@@ -670,12 +781,19 @@ export default function App() {
                 <Flame size={14} /> Rear Exhaust
               </button>
               <button
-                className={`view-btn ${showHotspots ? 'active' : ''}`}
-                onClick={() => setShowHotspots(!showHotspots)}
-                aria-label="Toggle 3D hotspot badges"
+                className={`view-btn ${xrayMode ? 'active' : ''}`}
+                onClick={() => setXrayMode(prev => !prev)}
+                aria-label="Toggle X-ray hologram view"
                 style={{ marginTop: '4px', borderTop: '1px solid var(--border-glass)' }}
               >
-                <Sparkles size={14} color="var(--accent-cyan)" /> 3D Badges: {showHotspots ? 'ON' : 'OFF'}
+                <ScanEye size={14} color="var(--accent-cyan)" /> X-ray View: {xrayMode ? 'ON' : 'OFF'}
+              </button>
+              <button
+                className={`view-btn ${showHotspots ? 'active' : ''}`}
+                onClick={() => setShowHotspots(!showHotspots)}
+                aria-label="Toggle 3D hotspot dots"
+              >
+                <Sparkles size={14} color="var(--accent-cyan)" /> Hotspot Dots: {showHotspots ? 'ON' : 'OFF'}
               </button>
             </div>
           </div>
@@ -684,13 +802,26 @@ export default function App() {
         {/* HUD BOTTOM TOOLBAR: QUICK ACTIONS & BIKE SELECTOR CAROUSEL */}
         <div className="hud-overlay bottom-bar">
           <div className="mobile-bike-summary">
-            <div className="mobile-bike-summary-main">
-              <span className="category-pill">{selectedBike.category}</span>
-              <h2 className="mobile-bike-title">{selectedBike.name}</h2>
+            <div className="mobile-bike-header-row">
+              <div>
+                <span className="category-pill">{selectedBike.category}</span>
+                <h2 className="mobile-bike-title">{selectedBike.name}</h2>
+              </div>
+              <span className="mobile-bike-price">{formatPrice(selectedBike.price)}</span>
             </div>
-            <div className="mobile-bike-summary-stats">
-              <span>{selectedBike.hp} HP · {selectedBike.top_speed} km/h · {selectedBike.torque} Nm</span>
-              <span className="mobile-bike-price">${selectedBike.price.toLocaleString()}</span>
+            <div className="mobile-stat-chips">
+              <div className="mobile-stat-chip">
+                <span className="stat-chip-num">{selectedBike.hp}</span>
+                <span className="stat-chip-unit">HP</span>
+              </div>
+              <div className="mobile-stat-chip">
+                <span className="stat-chip-num">{selectedBike.top_speed}</span>
+                <span className="stat-chip-unit">km/h</span>
+              </div>
+              <div className="mobile-stat-chip">
+                <span className="stat-chip-num">{selectedBike.torque}</span>
+                <span className="stat-chip-unit">Nm</span>
+              </div>
             </div>
           </div>
 
@@ -711,28 +842,73 @@ export default function App() {
 
           <div className="hud-actions-group">
             <button
-              className="btn-action secondary btn-color-cycle"
-              onClick={handleCycleColor}
-              title={`Switch hologram color (Current: ${activeColorLabel})`}
-              aria-label={`Change hologram color. Current color: ${activeColorLabel}`}
+              className="btn-action secondary btn-compact"
+              onClick={() => setCustomizerOpen(true)}
+              title="Customize color, finish, wheels & exhaust"
+              aria-label="Open color and 3D customizer"
             >
               <span
                 className="color-cycle-dot"
-                style={{ backgroundColor: customConfig.primaryColor || '#38bdf8', boxShadow: `0 0 10px ${customConfig.primaryColor || '#38bdf8'}` }}
+                style={{ backgroundColor: customConfig.primaryColor || '#38bdf8', boxShadow: `0 0 8px ${customConfig.primaryColor || '#38bdf8'}` }}
               />
-              <Palette size={16} /> Change Color
+              Color
             </button>
-            <button className="btn-action primary" onClick={() => setBookingOpen(true)}>
+            <button
+              className="btn-action secondary btn-compact"
+              onClick={() => setSoundSimOpen(true)}
+              aria-label="Open engine audio simulator"
+            >
+              <Volume2 size={15} /> Rev Audio
+            </button>
+            <button
+              className="btn-action primary btn-cta-main"
+              onClick={() => setBookingOpen(true)}
+            >
               <Calendar size={16} /> Book Test Ride
-            </button>
-            <button className="btn-action highlight" onClick={() => setCustomizerOpen(true)}>
-              <Sliders size={16} /> Customize 3D Paint
-            </button>
-            <button className="btn-action sound" onClick={() => setSoundSimOpen(true)}>
-              <Volume2 size={16} /> Rev Engine Audio
             </button>
           </div>
         </div>
+
+        {/* MOBILE BOTTOM NAVIGATION BAR (Stage, Catalog, Compare, Customize) */}
+        <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+          <button
+            type="button"
+            className={`mobile-tab-btn ${!catalogOpen && !compareOpen && !customizerOpen ? 'active' : ''}`}
+            onClick={() => {
+              setCatalogOpen(false);
+              setCompareOpen(false);
+              setCustomizerOpen(false);
+              setViewMode('showroom');
+            }}
+          >
+            <Eye size={18} />
+            <span>Stage</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-tab-btn ${catalogOpen ? 'active' : ''}`}
+            onClick={() => setCatalogOpen(true)}
+          >
+            <Layers size={18} />
+            <span>Catalog</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-tab-btn ${compareOpen ? 'active' : ''}`}
+            onClick={() => setCompareOpen(true)}
+          >
+            <BarChart2 size={18} />
+            <span>Compare</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-tab-btn ${customizerOpen ? 'active' : ''}`}
+            onClick={() => setCustomizerOpen(true)}
+          >
+            <Sliders size={18} />
+            <span>Customize</span>
+          </button>
+        </nav>
       </main>
 
       {/* MODALS & DRAWERS */}

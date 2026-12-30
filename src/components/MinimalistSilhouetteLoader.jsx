@@ -246,6 +246,14 @@ export function MinimalistSilhouetteLoader({ onFinish }) {
         </span>
       </div>
 
+      {/* Linear Progress Bar */}
+      <div className="loader-bar-container" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div
+          className="loader-bar-fill"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+
       {/* Rotating Status Text */}
       <div style={{ fontSize: '0.9rem', color: '#cbd5e1', marginTop: '-4px' }}>
         {STATUS_MESSAGES[statusIndex]}

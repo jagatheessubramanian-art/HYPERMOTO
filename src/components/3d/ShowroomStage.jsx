@@ -59,7 +59,7 @@ function createHudTexture(colorHex) {
 }
 
 // Multi-tier futuristic glowing pedestal + 8 spotlights + central projection beam
-function HologramPedestal({ mainColor, glowColor }) {
+function HologramPedestal({ mainColor, glowColor, xrayMode = false }) {
   const beamMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -103,7 +103,8 @@ function HologramPedestal({ mainColor, glowColor }) {
 
   useEffect(() => {
     beamMat.uniforms.uColor.value.set(mainColor);
-  }, [mainColor, beamMat]);
+    beamMat.uniforms.uOpacity.value = xrayMode ? 0.5 : 0.18;
+  }, [mainColor, xrayMode, beamMat]);
 
   useEffect(() => () => beamMat.dispose(), [beamMat]);
 
@@ -327,11 +328,12 @@ function HologramParticles({ mainColor }) {
 }
 
 // Smooth 360° camera position controller (auto-adapts framing for mobile portrait & laptop)
-function CameraRig({ viewMode }) {
+function CameraRig({ viewMode, onFirstInteract }) {
   const controlsRef = useRef();
   const { size } = useThree();
   const [isIdle, setIsIdle] = useState(true);
   const idleTimerRef = useRef(null);
+  const interactedRef = useRef(false);
   const isTransitioningRef = useRef(false);
   const desiredPosRef = useRef(new THREE.Vector3(...CAMERA_TARGETS.showroom.pos));
   const desiredTargetRef = useRef(new THREE.Vector3(...CAMERA_TARGETS.showroom.target));
@@ -383,6 +385,10 @@ function CameraRig({ viewMode }) {
   });
 
   const handleInteractionStart = () => {
+    if (!interactedRef.current) {
+      interactedRef.current = true;
+      if (onFirstInteract) onFirstInteract();
+    }
     isTransitioningRef.current = false;
     setIsIdle(false);
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
@@ -421,13 +427,15 @@ export function ShowroomStage({
   wheelFinish,
   exhaustStyle,
   carbonPkg,
+  xrayMode = false,
   rpm,
   isRevving,
   activeHotspot,
   onSelectHotspot,
   showHotspots = true,
   environmentMode = 'studio',
-  viewMode = 'showroom'
+  viewMode = 'showroom',
+  onFirstInteract
 }) {
   const basePalette = ENVIRONMENT_COLORS[environmentMode] || ENVIRONMENT_COLORS.studio;
   const activeMain = primaryColor || basePalette.main;
@@ -466,29 +474,31 @@ export function ShowroomStage({
         <color attach="background" args={[palette.bg]} />
         <fog attach="fog" args={[palette.bg, 8, 22]} />
 
-        {/* Offline procedural studio reflection rig for the metallic pedestal */}
+        {/* Offline procedural studio reflection rig for the solid painted bike & pedestal */}
         <Environment resolution={256} frames={1}>
-          <Lightformer form="rect" intensity={2.2} position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 14, 1]} color={palette.glow} />
-          <Lightformer form="rect" intensity={1.8} position={[7, 4, 5]} rotation={[0, -Math.PI / 3, 0]} scale={[8, 4, 1]} color={palette.main} />
-          <Lightformer form="rect" intensity={1.2} position={[-7, 4, -5]} rotation={[0, Math.PI / 1.5, 0]} scale={[8, 4, 1]} color="#cbd5e1" />
+          <Lightformer form="rect" intensity={3.2} position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 14, 1]} color="#f8fafc" />
+          <Lightformer form="rect" intensity={2.6} position={[7, 4, 5]} rotation={[0, -Math.PI / 3, 0]} scale={[8, 4, 1]} color={xrayMode ? palette.main : '#e0f2fe'} />
+          <Lightformer form="rect" intensity={1.9} position={[-7, 4, -5]} rotation={[0, Math.PI / 1.5, 0]} scale={[8, 4, 1]} color={xrayMode ? palette.glow : '#cbd5e1'} />
+          <Lightformer form="ring" intensity={1.2} position={[0, 2, 7]} scale={5} color="#ffffff" />
         </Environment>
 
         {/* Lighting */}
-        <ambientLight intensity={0.45} color={palette.glow} />
-        <directionalLight position={[5, 8, 5]} intensity={1.4} color="#e0f2fe" castShadow />
-        <pointLight position={[0, 0.85, 0]} intensity={4.0} distance={7} color={palette.main} />
-        <pointLight position={[0, 2.2, 0]} intensity={2.2} distance={6} color={palette.glow} />
+        <ambientLight intensity={xrayMode ? 0.45 : 0.72} color={xrayMode ? palette.glow : '#f1f5f9'} />
+        <directionalLight position={[5, 8, 5]} intensity={xrayMode ? 1.4 : 2.3} color="#ffffff" castShadow />
+        <directionalLight position={[-5, 4, -4]} intensity={xrayMode ? 0.5 : 1.0} color="#cbd5e1" />
+        <pointLight position={[0, 0.85, 0]} intensity={xrayMode ? 4.0 : 2.0} distance={7} color={palette.main} />
+        <pointLight position={[0, 2.2, 0]} intensity={xrayMode ? 2.2 : 1.2} distance={6} color={palette.glow} />
 
-        {/* Futuristic Multi-Tier Holographic Pedestal + Spotlights + Beams */}
-        <HologramPedestal mainColor={palette.main} glowColor={palette.glow} />
+        {/* Futuristic Multi-Tier Pedestal + Spotlights + Beams */}
+        <HologramPedestal mainColor={palette.main} glowColor={palette.glow} xrayMode={xrayMode} />
 
-        {/* Rotating Curved HUD Telemetry Arcs & Orbital Rings */}
-        <HologramRings mainColor={palette.main} />
+        {/* Rotating Curved HUD Telemetry Arcs & Orbital Rings (vivid in X-ray mode) */}
+        {xrayMode && <HologramRings mainColor={palette.main} />}
 
-        {/* Floating Holographic Energy Particles */}
-        <HologramParticles mainColor={palette.glow} />
+        {/* Floating Holographic Energy Particles (vivid in X-ray mode) */}
+        {xrayMode && <HologramParticles mainColor={palette.glow} />}
 
-        {/* Hovering Holographic 3D Motorcycle */}
+        {/* 3D Motorcycle (Solid paint default / X-ray hologram toggle) */}
         <BikeModel
           primaryColor={primaryColor}
           holoColor={palette.main}
@@ -496,6 +506,7 @@ export function ShowroomStage({
           wheelFinish={wheelFinish}
           exhaustStyle={exhaustStyle}
           carbonPkg={carbonPkg}
+          xrayMode={xrayMode}
           rpm={rpm}
           isRevving={isRevving}
           activeHotspot={activeHotspot}
@@ -505,17 +516,17 @@ export function ShowroomStage({
 
         {/* Soft Ambient Contact Shadow on Pedestal */}
         <ContactShadows
-          position={[0, 0.01, 0]}
-          opacity={0.75}
-          scale={10}
-          blur={2.0}
+          position={[0, 0.281, 0]}
+          opacity={xrayMode ? 0.35 : 0.72}
+          scale={7}
+          blur={1.8}
           far={4}
           resolution={512}
           color="#000000"
         />
 
         {/* Smooth 360° Orbit Controls */}
-        <CameraRig viewMode={viewMode} />
+        <CameraRig viewMode={viewMode} onFirstInteract={onFirstInteract} />
       </Canvas>
     </div>
   );

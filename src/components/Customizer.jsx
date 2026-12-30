@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Check, Save, Sparkles, Cpu, CheckCircle, Database, Share2, Palette } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { formatPrice } from '../lib/currency';
 
 export function Customizer({
   isOpen,
@@ -137,8 +138,7 @@ export function Customizer({
             <h4 className="price-bike-name">{selectedBike ? selectedBike.name : 'Superbike'}</h4>
           </div>
           <div className="price-total">
-            <span className="currency">$</span>
-            <span className="amount">{totalPrice.toLocaleString()}</span>
+            <span className="amount">{formatPrice(totalPrice)}</span>
           </div>
         </div>
 
@@ -273,7 +273,7 @@ export function Customizer({
               Live Build Total
             </div>
             <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#22d3ee' }}>
-              ${totalPrice.toLocaleString()}
+              {formatPrice(totalPrice)}
             </div>
           </div>
           <div className="customizer-quick-actions">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Trash2, ArrowRight, Sparkles, Database, Flame, Gauge, Zap } from 'lucide-react';
 import { collection, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { formatPrice } from '../lib/currency';
 
 const DEFAULT_GARAGE_IDS = [
   'ktm-duke-390',
@@ -95,7 +96,7 @@ export function GarageModal({
                         <span className="color-swatch-sm" style={{ backgroundColor: item.primary_color }}></span>
                         <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)' }}>{item.finish} finish</span>
                       </div>
-                      <span className="price-tag">${item.total_price?.toLocaleString()}</span>
+                      <span className="price-tag">{formatPrice(item.total_price || 0)}</span>
                     </div>
 
                     <h4 className="bike-title">{item.bike_name}</h4>
@@ -159,7 +160,7 @@ export function GarageModal({
                         <span className="color-swatch-sm" style={{ backgroundColor: bike.accent_color, boxShadow: `0 0 8px ${bike.accent_color}` }}></span>
                         <span className="category-tag">{bike.category}</span>
                       </div>
-                      <span className="price-tag">${bike.price.toLocaleString()}</span>
+                      <span className="price-tag">{formatPrice(bike.price)}</span>
                     </div>
 
                     <h4 className="bike-title">{bike.name}</h4>
