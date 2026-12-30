@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, BarChart2, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, BarChart2, ArrowRight } from 'lucide-react';
+import { formatPrice } from '../lib/currency';
 
 export function CompareModal({ isOpen, onClose, bikes = [], currentBike, onSelectBike }) {
   const [bikeA, setBikeA] = useState(currentBike || bikes[0]);
@@ -37,9 +38,13 @@ export function CompareModal({ isOpen, onClose, bikes = [], currentBike, onSelec
         <div className="compare-body">
           {/* Selectors Row */}
           <div className="compare-selectors">
-            <div className="select-col">
-              <label>Select Model A</label>
+            <div className="select-col model-a">
+              <label htmlFor="compare-model-a">
+                <span className="select-dot cyan" /> Select Model A
+              </label>
               <select
+                id="compare-model-a"
+                className="compare-select cyan"
                 value={bikeA.id}
                 onChange={e => setBikeA(bikes.find(b => b.id === e.target.value))}
               >
@@ -51,9 +56,13 @@ export function CompareModal({ isOpen, onClose, bikes = [], currentBike, onSelec
 
             <div className="vs-badge">VS</div>
 
-            <div className="select-col">
-              <label>Select Model B</label>
+            <div className="select-col model-b">
+              <label htmlFor="compare-model-b">
+                <span className="select-dot purple" /> Select Model B
+              </label>
               <select
+                id="compare-model-b"
+                className="compare-select purple"
                 value={bikeB.id}
                 onChange={e => setBikeB(bikes.find(b => b.id === e.target.value))}
               >
@@ -120,13 +129,17 @@ export function CompareModal({ isOpen, onClose, bikes = [], currentBike, onSelec
             {/* Engine & Price Cards */}
             <div className="spec-table-row">
               <div className="table-col left">
-                <h5>{bikeA.name}</h5>
-                <p><strong>Price:</strong> ${bikeA.price.toLocaleString()}</p>
-                <p><strong>Engine:</strong> {bikeA.engine}</p>
-                <p><strong>Displacement:</strong> {bikeA.displacement}</p>
-                <p><strong>Weight:</strong> {bikeA.weight} kg</p>
+                <div className="compare-card-head">
+                  <h5>{bikeA.name}</h5>
+                  <span className="compare-card-price cyan">{formatPrice(bikeA.price)}</span>
+                </div>
+                <div className="compare-card-specs">
+                  <p><strong>Engine:</strong> {bikeA.engine}</p>
+                  <p><strong>Displacement:</strong> {bikeA.displacement}</p>
+                  <p><strong>Weight:</strong> {bikeA.weight} kg</p>
+                </div>
                 <button
-                  className="btn-select-3d"
+                  className="btn-select-3d cyan"
                   onClick={() => {
                     onSelectBike(bikeA);
                     onClose();
@@ -137,13 +150,17 @@ export function CompareModal({ isOpen, onClose, bikes = [], currentBike, onSelec
               </div>
 
               <div className="table-col right">
-                <h5>{bikeB.name}</h5>
-                <p><strong>Price:</strong> ${bikeB.price.toLocaleString()}</p>
-                <p><strong>Engine:</strong> {bikeB.engine}</p>
-                <p><strong>Displacement:</strong> {bikeB.displacement}</p>
-                <p><strong>Weight:</strong> {bikeB.weight} kg</p>
+                <div className="compare-card-head">
+                  <h5>{bikeB.name}</h5>
+                  <span className="compare-card-price purple">{formatPrice(bikeB.price)}</span>
+                </div>
+                <div className="compare-card-specs">
+                  <p><strong>Engine:</strong> {bikeB.engine}</p>
+                  <p><strong>Displacement:</strong> {bikeB.displacement}</p>
+                  <p><strong>Weight:</strong> {bikeB.weight} kg</p>
+                </div>
                 <button
-                  className="btn-select-3d"
+                  className="btn-select-3d purple"
                   onClick={() => {
                     onSelectBike(bikeB);
                     onClose();
