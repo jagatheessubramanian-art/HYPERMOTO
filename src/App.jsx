@@ -6,7 +6,6 @@ import { EngineSoundSimulator } from './components/EngineSoundSimulator';
 import { CatalogModal } from './components/CatalogModal';
 import { CompareModal } from './components/CompareModal';
 import { BookingModal } from './components/BookingModal';
-import { AdminBookingsModal } from './components/AdminBookingsModal';
 import { AuthModal } from './components/AuthModal';
 import { GarageModal } from './components/GarageModal';
 import { MinimalistSilhouetteLoader } from './components/MinimalistSilhouetteLoader';
@@ -338,7 +337,6 @@ export default function App() {
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [soundSimOpen, setSoundSimOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [garageOpen, setGarageOpen] = useState(false);
 
@@ -391,10 +389,9 @@ export default function App() {
         setCustomizerOpen(false);
         setSoundSimOpen(false);
         setBookingOpen(false);
-        setAdminOpen(false);
         setAuthOpen(false);
         setGarageOpen(false);
-      } else if (!catalogOpen && !compareOpen && !customizerOpen && !soundSimOpen && !bookingOpen && !adminOpen && !authOpen && !garageOpen) {
+      } else if (!catalogOpen && !compareOpen && !customizerOpen && !soundSimOpen && !bookingOpen && !authOpen && !garageOpen) {
         if (e.key === 'ArrowRight') {
           const currentIndex = bikes.findIndex(b => b.id === selectedBike.id);
           const nextIndex = (currentIndex + 1) % bikes.length;
@@ -409,7 +406,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [bikes, selectedBike, catalogOpen, compareOpen, customizerOpen, soundSimOpen, bookingOpen, adminOpen, authOpen, garageOpen]);
+  }, [bikes, selectedBike, catalogOpen, compareOpen, customizerOpen, soundSimOpen, bookingOpen, authOpen, garageOpen]);
 
   // Load custom saved build from My Garage into 3D stage
   const handleLoadCustomBuild = (garageItem) => {
@@ -517,7 +514,6 @@ export default function App() {
         onOpenCustomizer={() => setCustomizerOpen(true)}
         onOpenSoundSim={() => setSoundSimOpen(true)}
         onOpenBooking={() => setBookingOpen(true)}
-        onOpenAdmin={() => setAdminOpen(true)}
         currentUser={currentUser}
         onOpenAuth={() => setAuthOpen(true)}
         onOpenGarage={() => setGarageOpen(true)}
@@ -785,11 +781,6 @@ export default function App() {
         bikes={bikes}
         selectedBike={selectedBike}
         onSaveBooking={handleSaveBooking}
-      />
-
-      <AdminBookingsModal
-        isOpen={adminOpen}
-        onClose={() => setAdminOpen(false)}
       />
 
       <AuthModal

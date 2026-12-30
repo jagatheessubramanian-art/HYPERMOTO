@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Database, Volume2, Sliders, Layers, Calendar, BarChart2, Eye, Zap, Sparkles, User, LogOut } from 'lucide-react';
+import { Volume2, Sliders, Layers, BarChart2, Eye, Zap, Sparkles, User, LogOut } from 'lucide-react';
 
 export function Navbar({
   selectedBike,
@@ -9,7 +9,6 @@ export function Navbar({
   onOpenCustomizer,
   onOpenSoundSim,
   onOpenBooking,
-  onOpenAdmin,
   currentUser,
   onOpenAuth,
   onOpenGarage,
@@ -87,15 +86,6 @@ export function Navbar({
             <User size={16} /> <span className="nav-signin-text">Sign In</span>
           </button>
         )}
-
-        <button
-          className="btn-action secondary icon-only"
-          title="Showroom Admin Bookings Manager"
-          aria-label="Showroom Admin Bookings Manager"
-          onClick={onOpenAdmin}
-        >
-          <ShieldCheck size={18} />
-        </button>
       </div>
     </nav>
   );
