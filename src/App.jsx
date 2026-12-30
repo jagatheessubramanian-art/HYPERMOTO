@@ -25,7 +25,9 @@ import {
   Disc,
   AlertTriangle,
   Sparkles,
-  Palette
+  Palette,
+  LogOut,
+  X
 } from 'lucide-react';
 
 class WebGLErrorBoundary extends React.Component {
@@ -339,6 +341,7 @@ export default function App() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [garageOpen, setGarageOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   // Fetch backend data & check database status
   useEffect(() => {
@@ -391,7 +394,8 @@ export default function App() {
         setBookingOpen(false);
         setAuthOpen(false);
         setGarageOpen(false);
-      } else if (!catalogOpen && !compareOpen && !customizerOpen && !soundSimOpen && !bookingOpen && !authOpen && !garageOpen) {
+        setLogoutConfirmOpen(false);
+      } else if (!catalogOpen && !compareOpen && !customizerOpen && !soundSimOpen && !bookingOpen && !authOpen && !garageOpen && !logoutConfirmOpen) {
         if (e.key === 'ArrowRight') {
           const currentIndex = bikes.findIndex(b => b.id === selectedBike.id);
           const nextIndex = (currentIndex + 1) % bikes.length;
@@ -406,7 +410,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [bikes, selectedBike, catalogOpen, compareOpen, customizerOpen, soundSimOpen, bookingOpen, authOpen, garageOpen]);
+  }, [bikes, selectedBike, catalogOpen, compareOpen, customizerOpen, soundSimOpen, bookingOpen, authOpen, garageOpen, logoutConfirmOpen]);
 
   // Load custom saved build from My Garage into 3D stage
   const handleLoadCustomBuild = (garageItem) => {
@@ -479,6 +483,7 @@ export default function App() {
     localStorage.removeItem('hypermoto_token');
     localStorage.removeItem('hypermoto_user');
     setCurrentUser(null);
+    setLogoutConfirmOpen(false);
   };
 
   // Cycle through multiple hologram colors with one click
@@ -517,7 +522,7 @@ export default function App() {
         currentUser={currentUser}
         onOpenAuth={() => setAuthOpen(true)}
         onOpenGarage={() => setGarageOpen(true)}
-        onLogout={handleLogout}
+        onLogout={() => setLogoutConfirmOpen(true)}
         activeView={viewMode}
         setActiveView={setViewMode}
       />
@@ -800,6 +805,57 @@ export default function App() {
         onLoadCustomBuild={handleLoadCustomBuild}
         onOpenAuth={() => setAuthOpen(true)}
       />
+
+      {logoutConfirmOpen && (
+        <div className="modal-overlay" onClick={() => setLogoutConfirmOpen(false)}>
+          <div
+            className="modal-container"
+            style={{ width: '420px', maxWidth: '94vw' }}
+            onClick={e => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-confirm-title"
+          >
+            <div className="modal-header">
+              <div className="flex-row">
+                <LogOut size={20} color="var(--accent-red)" />
+                <h3 id="logout-confirm-title">CONFIRM LOGOUT</h3>
+              </div>
+              <button
+                className="btn-close"
+                onClick={() => setLogoutConfirmOpen(false)}
+                aria-label="Close logout confirmation"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: '14px', lineHeight: 1.55 }}>
+                Are you sure you want to log out
+                {currentUser?.username ? <> of <strong style={{ color: 'var(--text-main)' }}>{currentUser.username}</strong></> : ''}?
+              </p>
+              <div className="flex-row" style={{ gap: '10px', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className="btn-action secondary"
+                  style={{ flex: 1 }}
+                  onClick={() => setLogoutConfirmOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn-action highlight"
+                  style={{ flex: 1 }}
+                  onClick={handleLogout}
+                >
+                  <LogOut size={16} /> Yes, Logout
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
