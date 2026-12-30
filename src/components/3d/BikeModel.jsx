@@ -130,8 +130,8 @@ function GLTFBikeModel({
       if (!child.geometry.attributes?.normal) {
         child.geometry.computeVertexNormals();
       }
-      child.castShadow = true;
-      child.receiveShadow = true;
+      child.castShadow = false;
+      child.receiveShadow = false;
     });
 
     const box = new THREE.Box3().setFromObject(clone);
@@ -158,23 +158,28 @@ function GLTFBikeModel({
     clonedScene.traverse((child) => {
       if (!child.isMesh) return;
       child.material = xrayMode ? holoMaterial : solidMaterial;
-      child.castShadow = !xrayMode;
-      child.receiveShadow = !xrayMode;
+      child.castShadow = false;
+      child.receiveShadow = false;
     });
   }, [clonedScene, xrayMode, holoMaterial, solidMaterial]);
 
   useFrame((state) => {
+    if (!groupRef.current) return;
+    if (!xrayMode && !isRevving) {
+      if (Math.abs(groupRef.current.position.y) > 0.001) {
+        groupRef.current.position.y *= 0.85;
+      } else {
+        groupRef.current.position.y = 0;
+      }
+      return;
+    }
     const t = state.clock.getElapsedTime();
     if (xrayMode) {
       holoMaterial.uniforms.uTime.value = t;
     }
-
-    if (groupRef.current) {
-      // Gentle hover only in X-ray hologram mode; firmly planted in solid mode
-      const targetHover = xrayMode ? 0.38 + Math.sin(t * 1.4) * 0.045 : 0;
-      const vibe = isRevving ? Math.sin(t * 50) * (rpm / 14000) * 0.012 : 0;
-      groupRef.current.position.y += (targetHover - groupRef.current.position.y) * 0.12 + vibe;
-    }
+    const targetHover = xrayMode ? 0.38 + Math.sin(t * 1.4) * 0.045 : 0;
+    const vibe = isRevving ? Math.sin(t * 50) * (rpm / 14000) * 0.012 : 0;
+    groupRef.current.position.y += (targetHover - groupRef.current.position.y) * 0.12 + vibe;
   });
 
   return (

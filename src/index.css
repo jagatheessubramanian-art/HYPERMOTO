@@ -1807,6 +1807,10 @@ body, html, #root {
     height: auto;
     padding: 8px 10px;
     row-gap: 8px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(9, 13, 22, 0.94);
+    transform: translateZ(0);
   }
 
   .brand-title {
@@ -1892,15 +1896,14 @@ body, html, #root {
     height: 40px;
     border-radius: 12px;
     border: 1px solid var(--border-glass);
-    background: rgba(9, 13, 22, 0.78);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(9, 13, 22, 0.9);
     color: var(--text-main);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    transform: translateZ(0);
   }
 
   .floating-stage-icon.active {
@@ -1948,14 +1951,16 @@ body, html, #root {
     bottom: calc(60px + env(safe-area-inset-bottom));
     max-height: 44dvh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     border-radius: 18px 18px 0 0;
-    background: rgba(7, 11, 20, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(7, 11, 20, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border-top: 1px solid rgba(34, 211, 238, 0.25);
     padding: 12px 12px 10px;
     z-index: 40;
     gap: 8px;
+    transform: translateZ(0);
   }
 
   .mobile-bike-summary {
@@ -2065,14 +2070,13 @@ body, html, #root {
     bottom: 0;
     height: calc(60px + env(safe-area-inset-bottom));
     padding: 6px 8px env(safe-area-inset-bottom);
-    background: rgba(6, 10, 18, 0.98);
+    background: rgba(6, 10, 18, 0.99);
     border-top: 1px solid var(--border-glass);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
     z-index: 60;
+    transform: translateZ(0);
   }
 
   .mobile-tab-btn {

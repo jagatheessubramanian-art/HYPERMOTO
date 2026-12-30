@@ -438,6 +438,11 @@ export function ShowroomStage({
   viewMode = 'showroom',
   onFirstInteract
 }) {
+  const isMobile = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia?.('(max-width: 768px)').matches || window.matchMedia?.('(pointer: coarse)').matches;
+  }, []);
+
   const basePalette = ENVIRONMENT_COLORS[environmentMode] || ENVIRONMENT_COLORS.studio;
   const activeMain = primaryColor || basePalette.main;
   const activeGlow = useMemo(() => {
@@ -456,12 +461,12 @@ export function ShowroomStage({
   return (
     <div className="showroom-canvas-container">
       <Canvas
-        shadows
-        dpr={[1, 2]}
+        shadows={false}
+        dpr={isMobile ? [1, 1.25] : [1, 1.75]}
         performance={{ min: 0.5 }}
         camera={{ position: CAMERA_TARGETS.showroom.pos, fov: 38 }}
         gl={{
-          antialias: true,
+          antialias: !isMobile,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.2
@@ -475,8 +480,8 @@ export function ShowroomStage({
         <color attach="background" args={[palette.bg]} />
         <fog attach="fog" args={[palette.bg, 8, 22]} />
 
-        {/* Offline procedural studio reflection rig for the solid painted bike & pedestal */}
-        <Environment resolution={256} frames={1}>
+        {/* Offline procedural studio reflection rig (baked once with frames={1}) */}
+        <Environment resolution={isMobile ? 128 : 256} frames={1}>
           <Lightformer form="rect" intensity={3.2} position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 14, 1]} color="#f8fafc" />
           <Lightformer form="rect" intensity={2.6} position={[7, 4, 5]} rotation={[0, -Math.PI / 3, 0]} scale={[8, 4, 1]} color={xrayMode ? palette.main : '#e0f2fe'} />
           <Lightformer form="rect" intensity={1.9} position={[-7, 4, -5]} rotation={[0, Math.PI / 1.5, 0]} scale={[8, 4, 1]} color={xrayMode ? palette.glow : '#cbd5e1'} />
@@ -485,7 +490,7 @@ export function ShowroomStage({
 
         {/* Lighting */}
         <ambientLight intensity={xrayMode ? 0.45 : 0.72} color={xrayMode ? palette.glow : '#f1f5f9'} />
-        <directionalLight position={[5, 8, 5]} intensity={xrayMode ? 1.4 : 2.3} color="#ffffff" castShadow />
+        <directionalLight position={[5, 8, 5]} intensity={xrayMode ? 1.4 : 2.3} color="#ffffff" />
         <directionalLight position={[-5, 4, -4]} intensity={xrayMode ? 0.5 : 1.0} color="#cbd5e1" />
         <pointLight position={[0, 0.85, 0]} intensity={xrayMode ? 4.0 : 2.0} distance={7} color={palette.main} />
         <pointLight position={[0, 2.2, 0]} intensity={xrayMode ? 2.2 : 1.2} distance={6} color={palette.glow} />
@@ -515,14 +520,15 @@ export function ShowroomStage({
           showHotspots={showHotspots}
         />
 
-        {/* Soft Ambient Contact Shadow on Pedestal */}
+        {/* Baked once (frames={1}) soft contact shadow — zero per-frame GPU cost */}
         <ContactShadows
           position={[0, 0.281, 0]}
           opacity={xrayMode ? 0.35 : 0.72}
           scale={7}
           blur={1.8}
           far={4}
-          resolution={512}
+          frames={1}
+          resolution={isMobile ? 256 : 512}
           color="#000000"
         />
 
