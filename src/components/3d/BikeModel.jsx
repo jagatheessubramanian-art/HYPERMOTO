@@ -510,8 +510,8 @@ export function BikeModel({
         <>
           {[
             { id: 'engine', pos: [0.0, xrayMode ? 1.5 : 1.08, 0.06], color: '#22d3ee', full: 'Engine & Power' },
-            { id: 'brakes', pos: [0.18, xrayMode ? 1.25 : 0.82, 1.45], color: '#f43f5e', full: 'Brembo Brakes' },
-            { id: 'exhaust', pos: [-0.3, xrayMode ? 1.32 : 0.9, -1.28], color: '#f59e0b', full: 'Exhaust System' },
+            { id: 'brakes', pos: [0.12, xrayMode ? 1.25 : 0.82, 1.45], color: '#f43f5e', full: 'Brembo Brakes' },
+            { id: 'exhaust', pos: [0.0, xrayMode ? 1.32 : 0.9, -1.28], color: '#f59e0b', full: 'Exhaust System' },
             { id: 'cockpit', pos: [0.0, xrayMode ? 2.3 : 1.9, 0.86], color: '#a855f7', full: 'Cockpit & TFT' }
           ].map((h) => {
             const isExpanded = expandedHotspot === h.id;
